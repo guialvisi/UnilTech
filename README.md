@@ -1,6 +1,6 @@
-# XunilTech
+# UnilTech
 
-Portfólio da XunilTech, empresa de criação de sites fundada por três amigos que se conheceram na faculdade.
+Portfólio da UnilTech, empresa de criação de sites fundada por três amigos que se conheceram na faculdade.
 
 ## Estrutura
 
