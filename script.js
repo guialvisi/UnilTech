@@ -309,22 +309,41 @@ serviceItems.forEach((item) =>
   }),
 );
 
-// 09. Luz nos cards apenas com mouse; ações nativas dos botões preservadas.
+// 09. Luz e inclinação nos cards com ponteiro fino.
 const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
-document.querySelectorAll(".work-art").forEach((art) => {
+document.querySelectorAll(".work-open").forEach((card) => {
+  const art = card.querySelector(".work-art");
+  if (!art) return;
+
   let pointerFrame = 0;
-  art.addEventListener("pointermove", (event) => {
-    if (motionDisabled() || !finePointer.matches) return;
+  function resetTilt() {
+    cancelAnimationFrame(pointerFrame);
+    art.style.removeProperty("transform");
+  }
+
+  card.addEventListener("pointermove", (event) => {
+    if (
+      motionDisabled() ||
+      !finePointer.matches ||
+      event.pointerType === "touch"
+    ) return;
+
     cancelAnimationFrame(pointerFrame);
     pointerFrame = requestAnimationFrame(() => {
       const bounds = art.getBoundingClientRect();
       art.style.setProperty("--light-x", `${event.clientX - bounds.left}px`);
       art.style.setProperty("--light-y", `${event.clientY - bounds.top}px`);
+
+      const rect = card.getBoundingClientRect();
+      const rotY = ((event.clientX - rect.left) / rect.width - 0.5) * 12;
+      const rotX = -((event.clientY - rect.top) / rect.height - 0.5) * 12;
+      art.style.transform = `rotateY(${rotY}deg) rotateX(${rotX}deg)`;
     });
   });
-  art.addEventListener("pointerleave", () =>
-    cancelAnimationFrame(pointerFrame),
-  );
+  card.addEventListener("pointerleave", resetTilt);
+  card.addEventListener("pointercancel", resetTilt);
+  reducedMotion.addEventListener("change", resetTilt);
+  finePointer.addEventListener("change", resetTilt);
 });
 document.querySelectorAll(".button").forEach((button) =>
   button.addEventListener("click", (event) => {
@@ -380,3 +399,141 @@ function applyMotionState() {
 reducedMotion.addEventListener("change", applyMotionState);
 applyMotionState();
 updateProgress();
+
+// 12. Fitas de luz no fundo da página.
+const canvas = document.getElementById("bg-canvas");
+const ctx = canvas?.getContext("2d");
+if (ctx) {
+  let width, height;
+  let canvasFrame = 0;
+  let elapsed = 0;
+  let previousTime;
+
+  const strands = Array.from({ length: 30 }, (_, index) => ({
+    period1: 8 + Math.random() * 6,
+    period2: 8 + Math.random() * 6,
+    lineWidth: 0.6 + Math.random() * 1.2,
+    color: `rgba(${index % 6 === 0 ? "5, 185, 239" : "23, 96, 255"}, ${0.05 + Math.random() * 0.2})`,
+  }));
+
+  function resizeCanvas() {
+    width = canvas.clientWidth;
+    height = canvas.clientHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.globalCompositeOperation = "lighter";
+  }
+
+  function drawCanvas(now) {
+    if (previousTime !== undefined) {
+      elapsed += Math.min(now - previousTime, 50) * 0.0006;
+    }
+    previousTime = now;
+    ctx.clearRect(0, 0, width, height);
+
+    const count = width < 960 ? 15 : strands.length;
+    for (let index = 0; index < count; index++) {
+      const strand = strands[index];
+      const sin = Math.sin(elapsed / strand.period1);
+      const cos = Math.cos(elapsed / strand.period2);
+      ctx.beginPath();
+      ctx.moveTo(-200 + (index * width) / count + sin * 100, height + 200);
+      ctx.bezierCurveTo(
+        width * 0.2 + cos * 200,
+        height * 0.8,
+        width * 0.8 + sin * 200,
+        height * 0.2,
+        width + 200,
+        -200 + cos * 100,
+      );
+      ctx.lineWidth = strand.lineWidth;
+      ctx.strokeStyle = strand.color;
+      ctx.stroke();
+    }
+    canvasFrame = requestAnimationFrame(drawCanvas);
+  }
+
+  function updateCanvasMotion() {
+    cancelAnimationFrame(canvasFrame);
+    previousTime = undefined;
+    if (motionDisabled()) {
+      ctx.clearRect(0, 0, width, height);
+    } else {
+      canvasFrame = requestAnimationFrame(drawCanvas);
+    }
+  }
+
+  window.addEventListener("resize", resizeCanvas);
+  reducedMotion.addEventListener("change", updateCanvasMotion);
+  resizeCanvas();
+  updateCanvasMotion();
+}
+
+// 13. A intro abre a primeira tela enquanto o ícone segue para o cabeçalho.
+const introLayer = document.getElementById("intro-layer");
+const squircle = document.getElementById("intro-squircle");
+const introLogo = document.getElementById("intro-logo");
+const introTarget = document.querySelector(".site-header .brand");
+const hero = document.querySelector(".hero");
+if (introLayer && squircle?.animate && introLogo && introTarget && !motionDisabled()) {
+  introLayer.hidden = false;
+  hero?.classList.add("is-intro-pending");
+  const animations = [];
+  const introTimer = window.setTimeout(openIntro, 480);
+
+  function closeIntro() {
+    window.clearTimeout(introTimer);
+    introLayer.hidden = true;
+    hero?.classList.remove("is-intro-pending");
+    animations.forEach((animation) => animation.cancel());
+    reducedMotion.removeEventListener("change", closeIntro);
+    document.removeEventListener("focusin", closeIntro);
+  }
+
+  function openIntro() {
+    const target = introTarget.getBoundingClientRect();
+    const start = squircle.getBoundingClientRect();
+    const size = target.height;
+    const x = target.left + size / 2 - (start.left + start.width / 2);
+    const y = target.top + size / 2 - (start.top + start.height / 2);
+    const timing = {
+      duration: 960,
+      easing: "cubic-bezier(0.76, 0, 0.24, 1)",
+      fill: "forwards",
+    };
+    const startShape = {
+      width: `${start.width}px`,
+      height: `${start.height}px`,
+      borderRadius: "0px",
+      transform: "translate(0, 0)",
+    };
+    const endShape = {
+      width: `${size}px`,
+      height: `${size}px`,
+      borderRadius: "12px",
+      transform: `translate(${x}px, ${y}px)`,
+    };
+    const fade = introLayer.animate([{ opacity: 1 }, { opacity: 0 }], {
+      delay: timing.duration - 160,
+      duration: 370,
+      easing: "ease",
+      fill: "forwards",
+    });
+
+    animations.push(
+      fade,
+      squircle.animate([startShape, endShape], timing),
+      introLogo.animate([
+        { width: "80px", height: "80px", borderRadius: "16px" },
+        { width: `${size}px`, height: `${size}px`, borderRadius: "8px" },
+      ], timing),
+    );
+    hero?.classList.remove("is-intro-pending");
+    fade.addEventListener("finish", closeIntro, { once: true });
+  }
+
+  reducedMotion.addEventListener("change", closeIntro);
+  document.addEventListener("focusin", closeIntro);
+}

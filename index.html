@@ -27,9 +27,15 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="style.css?v=uniltech-20261104" />
+    <link rel="stylesheet" href="style.css?v=uniltech-20261118-responsivo" />
   </head>
   <body>
+    <canvas id="bg-canvas" aria-hidden="true"></canvas>
+    <div id="intro-layer" aria-hidden="true" hidden>
+      <div id="intro-squircle">
+        <img id="intro-logo" src="assets/favicon-uniltech.svg?v=2" alt="" fetchpriority="high" />
+      </div>
+    </div>
     <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
     <header class="site-header">
       <div class="header-inner">
@@ -52,7 +58,7 @@
           <a href="#projetos">Criações</a><a href="#servicos">Serviços</a
           ><a href="#sobre">O estúdio</a><a href="#duvidas">Dúvidas</a>
         </nav>
-        <a class="header-cta" href="#contato">Vamos conversar <span>↗</span></a>
+        <a class="header-cta" href="#projetos">Ver projetos <span aria-hidden="true">↗</span></a>
       </div>
     </header>
     <main id="conteudo">
@@ -69,14 +75,14 @@
             ><span class="hero-line">A GENTE TRANSFORMA EM SITE.</span>
           </h1>
           <p class="hero-description">
-            Sites com personalidade, navegação intuitiva e atenção a cada
-            detalhe. Para apresentar o seu negócio à altura do que ele faz.
+            Criamos sites institucionais e landing pages para apresentar o seu
+            negócio e ajudar seus clientes a encontrarem o próximo passo.
           </p>
           <div class="hero-actions">
             <a class="button primary" href="#projetos"
-              >Explore nossas criações <span>↗</span></a
-            ><a class="button secondary" href="#sobre"
-              >Conheça o estúdio <span>↓</span></a
+              >Veja os projetos em ação <span aria-hidden="true">↗</span></a
+            ><a class="button secondary" href="#servicos"
+              >Conheça nossos serviços <span aria-hidden="true">↓</span></a
             >
           </div>
           <div class="hero-foundations">
@@ -93,9 +99,6 @@
               <p>Criar uma boa experiência</p>
             </div>
           </div>
-          <a class="scroll-cue" href="#projetos"
-            ><span aria-hidden="true">↓</span> CONTINUE EXPLORANDO</a
-          >
         </div>
       </section>
       <section class="specialties" aria-label="Nossas especialidades">
@@ -332,6 +335,9 @@
           <span class="status-dot"></span> Estudos ilustrativos, sem vínculo com
           clientes. Os projetos reais da UnilTech serão adicionados em breve.
         </p>
+        <a class="inline-link" href="#servicos"
+          >Veja o que podemos criar para sua marca <span aria-hidden="true">↗</span></a
+        >
       </section>
       <section class="services section" id="servicos">
         <div class="wrap service-layout">
@@ -901,6 +907,6 @@
         </div>
       </div></template
     >
-    <script src="script.js?v=uniltech-20261104"></script>
+    <script src="script.js?v=uniltech-20261118-cinema"></script>
   </body>
 </html>
