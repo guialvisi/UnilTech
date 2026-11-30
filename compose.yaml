@@ -1,0 +1,29 @@
+services:
+  site:
+    build: .
+    restart: unless-stopped
+    environment:
+      UNILTECH_ADMIN_USER: ${UNILTECH_ADMIN_USER:-admin}
+      UNILTECH_ADMIN_PASSWORD: ${UNILTECH_ADMIN_PASSWORD:?Defina a senha do painel no ambiente}
+    volumes:
+      - quotes:/app/data
+  https:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      site:
+        condition: service_healthy
+    environment:
+      UNILTECH_DOMAIN: ${UNILTECH_DOMAIN:?Informe o domínio da UnilTech}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+      - proxy_config:/config
+
+volumes:
+  quotes:
+  certificates:
+  proxy_config:

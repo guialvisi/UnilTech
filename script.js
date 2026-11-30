@@ -537,3 +537,42 @@ if (introLayer && squircle?.animate && introLogo && introTarget && !motionDisabl
   reducedMotion.addEventListener("change", closeIntro);
   document.addEventListener("focusin", closeIntro);
 }
+
+// Envia o orçamento e só confirma depois de o servidor salvar os dados.
+const quoteForm = document.getElementById("quote-form");
+const quoteStatus = document.getElementById("quote-status");
+const quoteSubmit = quoteForm.querySelector('button[type="submit"]');
+
+quoteForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (quoteSubmit.disabled) return;
+  quoteSubmit.disabled = true;
+  quoteStatus.textContent = "Enviando…";
+  try {
+    const response = await fetch(quoteForm.action, {
+      method: "POST",
+      headers: { Accept: "application/json" },
+      body: new URLSearchParams(new FormData(quoteForm)),
+    });
+    const result = await response.json();
+    quoteStatus.textContent = result.message;
+    if (response.ok) quoteForm.reset();
+  } catch {
+    quoteStatus.textContent = "O envio falhou. Tente novamente em instantes.";
+  } finally {
+    quoteSubmit.disabled = false;
+  }
+});
+
+// Anima cada prévia na primeira vez em que ela aparece.
+if ("IntersectionObserver" in window) {
+  const scenes = new IntersectionObserver((entries) => {
+    entries.forEach(({ target, isIntersecting, intersectionRatio }) => {
+      if (!isIntersecting || intersectionRatio < 0.55) return;
+      target.classList.add("gallery-entered");
+      scenes.unobserve(target);
+    });
+  }, { threshold: 0.55 });
+  document.querySelectorAll(".showcase-grid .gallery-scene")
+    .forEach((scene) => scenes.observe(scene));
+}

@@ -1,0 +1,50 @@
+/* Ajustes de composição para o painel, sobre os estilos do site principal. */
+.admin-hero .hero-impact {
+  font-size: clamp(2.125rem, 11vw, 9.5rem);
+}
+.admin-hero .hero-actions {
+  margin-top: 0;
+}
+.admin-orders {
+  scroll-margin-top: 1rem;
+}
+.admin-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: 1.25rem;
+}
+.admin-grid > .cinema-panel {
+  margin: 0;
+}
+.admin-card.is-visible {
+  animation: admin-card-in 850ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.admin-card.is-visible::after {
+  animation: panel-light-pass 1.25s 200ms ease-out both;
+}
+.admin-card h2 {
+  margin: 0 0 1rem;
+  font: 700 clamp(1.35rem, 3vw, 2rem)/1.15 var(--display);
+}
+.admin-card dl {
+  margin: 0 0 1.25rem;
+}
+.admin-card dt {
+  font-weight: 650;
+}
+.admin-card dd {
+  margin: 0 0 0.75rem;
+  color: var(--muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@keyframes admin-card-in {
+  from {
+    opacity: 0;
+    transform: perspective(1100px) translateY(35px) translateZ(-60px) rotateX(-12deg);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(1100px) translateZ(0) rotateX(0);
+  }
+}
